@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOL Intelligence Terminal</title>
+    <style>
+        :root {
+            --bg-color: #06060e;
+            --card-bg: #0d0d1a;
+            --text-main: #e2e8f0;
+            --text-muted: #64748b;
+            --neon-green: #10b981;
+            --neon-purple: #8b5cf6;
+            --border-color: #1e1e38;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .terminal-container {
+            width: 100%;
+            max-width: 1200px;
+            background: rgba(13, 13, 26, 0.45);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .title-area h1 {
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        .title-area p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .grid-layout { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-title {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+        }
+
+        .token-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .token-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #222;
+            border: 1px solid var(--border-color);
+        }
+
+        .token-name h2 {
+            font-size: 1.25rem;
+        }
+
+        .token-name p {
+            font-size: 0.75rem;
+            color: var(--neon-purple);
+        }
+
+        .price-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--neon-green);
+            margin-bottom: 0.25rem;
+        }
+
+        .price-change {
+            font-size: 0.9rem;
+            color: var(--neon-green);
+            margin-bottom: 2rem;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .metric-label { color: var(--text-muted); }
+        .metric-value { font-weight: bold; }
+
+        .sync-btn {
+            background: transparent;
+            border: 1px solid var(--neon-purple);
+            color: var(--neon-purple);
+            padding: 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+            margin-top: auto;
+        }
+
+        .sync-btn:hover {
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .log-box {
+            background: #04040a;
+            border: 1px solid #111122;
+            border-radius: 4px;
+            padding: 1rem;
+            font-family: monospace;
+            font-size: 0.75rem;
+            height: 220px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            margin-bottom: 1rem;
+        }
+
+        .log-line { margin-bottom: 0.35rem; }
+        .log-query { color: #38bdf8; }
+        .log-success { color: var(--neon-green); }
+
+        .footer-note {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Custom Credits Footer Styles */
+        .credits-footer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .credits-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 0.6rem 1.2rem;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .credits-btn span {
+            color: var(--text-main);
+            font-weight: bold;
+        }
+
+        .credits-btn:hover {
+            border-color: var(--neon-purple);
+            color: var(--text-main);
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.2);
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+
+<div class="terminal-container">
+    <header>
+        <div class="title-area">
+            <h1>SOL_INTELLIGENCE_TERMINAL</h1>
+            <p>Target: SOLANA MAINNET LIQUIDITY POOLS</p>
+        </div>
+        <!-- Right-hand status badge completely scrubbed and removed -->
+    </header>
+
+    <div class="grid-layout">
+        <!-- Asset Performance Panel -->
+        <div class="panel">
+            <div class="panel-title">On-Chain Asset Performance</div>
+            
+            <div class="token-profile">
+                <img id="tokenLogo" class="token-icon" src="" alt="" style="display:none;">
+                <div class="token-name">
+                    <h2 id="tokenName">Loading Asset...</h2>
+                    <p id="tokenPairs">$ANSEM / $SOL</p>
+                </div>
+            </div>
+
+            <div class="price-display" id="tokenPrice">$0.00</div>
+            <div class="price-change" id="priceChange">+0.00% (24h)</div>
+
+            <div class="metric-row">
+                <span class="metric-label">Liquidity Depth</span>
+                <span class="metric-value" id="liquidityValue">--</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">24h Trading Volume</span>
+                <span class="metric-value" id="volumeValue">--</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">Market Capitalization</span>
+                <span class="metric-value" id="marketCapValue">--</span>
+            </div>
+
+            <button class="sync-btn" onclick="triggerManualSync()">FORCE NODE SYNC</button>
+        </div>
+
+        <!-- Telemetry Execution Logs Panel -->
+        <div class="panel">
+            <div class="panel-title">System Execution Logs</div>
+            <div class="log-box" id="logConsole"></div>
+            <div class="footer-note">
+                *Note: This console fetches public liquidity pairs from Solana across Raydium and Orca. Node synchronization runs automatically via custom telemetry streams.
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Middle Clickable Credits Link -->
+    <div class="credits-footer">
+        <a href="https://x.com/Victorcrypty" target="_blank" class="credits-btn">
+            built by <span>Victorcrypty</span>
+        </a>
+    </div>
+</div>
+
+<script>
+    const TARGET_MINT = "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump"; 
+    const DATA_PIPELINE = "https://api.dexscreener.com/latest/dex/tokens/";
+
+    function addLog(message, type = 'query') {
+        const consoleEl = document.getElementById('logConsole');
+        const timestamp = new Date().toLocaleTimeString();
+        const logLine = document.createElement('div');
+        logLine.className = `log-line ${type === 'success' ? 'log-success' : 'log-query'}`;
+        logLine.innerText = `[${timestamp}] ${message}`;
+        consoleEl.appendChild(logLine);
+        consoleEl.scrollTop = consoleEl.scrollHeight;
+    }
+
+    async function fetchNodeTelemetry() {
+        addLog("Pinging Solana Indexer Layer...", "query");
+        
+        try {
+            const response = await fetch(`${DATA_PIPELINE}${TARGET_MINT}`);
+            const data = await response.json();
+            
+            if (data && data.pairs && data.pairs.length > 0) {
+                const primaryPair = data.pairs.sort((a, b) => b.volume.h24 - a.volume.h24)[0];
+                
+                document.getElementById('tokenName').innerText = primaryPair.baseToken.name || "The Black Bull";
+                document.getElementById('tokenPrice').innerText = `$${parseFloat(primaryPair.priceUsd).toFixed(4)}`;
+                
+                const change24h = parseFloat(primaryPair.priceChange.h24 || 0);
+                const changeEl = document.getElementById('priceChange');
+                changeEl.innerText = `${change24h >= 0 ? '+' : ''}${change24h.toFixed(2)}% (24h)`;
+                changeEl.style.color = change24h >= 0 ? '#10b981' : '#ef4444';
+
+                document.getElementById('liquidityValue').innerText = primaryPair.liquidity?.usd 
+                    ? `$${Math.round(primaryPair.liquidity.usd).toLocaleString()}` 
+                    : "N/A";
+                    
+                document.getElementById('volumeValue').innerText = primaryPair.volume?.h24 
+                    ? `$${Math.round(primaryPair.volume.h24).toLocaleString()}` 
+                    : "N/A";
+                    
+                document.getElementById('marketCapValue').innerText = primaryPair.fdv 
+                    ? `$${Math.round(primaryPair.fdv).toLocaleString()}` 
+                    : "N/A";
+
+                if (primaryPair.info && primaryPair.info.imageUrl) {
+                    const logoImg = document.getElementById('tokenLogo');
+                    logoImg.src = primaryPair.info.imageUrl;
+                    logoImg.style.display = 'block';
+                }
+
+                addLog("Success: Parsed pool liquidity matrix for ANSEM.", "success");
+            } else {
+                addLog("Error: Pool sequence payload returned null data nodes.", "query");
+            }
+        } catch (error) {
+            addLog("Critical: Telemetry sync execution interrupted.", "query");
+            console.error(error);
+        }
+    }
+
+    function triggerManualSync() {
+        fetchNodeTelemetry();
+    }
+
+    fetchNodeTelemetry();
+    setInterval(fetchNodeTelemetry, 10000);
+</script>
+
+</body>
+</html>
